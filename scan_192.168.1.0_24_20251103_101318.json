@@ -1,0 +1,34 @@
+import socket
+import ssl
+import ipaddress
+import re
+from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from colorama import Fore, init
+
+init(autoreset=True)
+
+COMMON_PORTS = {
+    21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS",
+    80: "HTTP", 110: "POP3", 139: "NetBIOS", 143: "IMAP",
+    443: "HTTPS", 445: "SMB", 3306: "MySQL", 3389: "RDP"
+}
+
+# Known vulnerable patterns (kept from your original)
+VULN_PATTERNS = {
+    "Apache": {"max_version": "2.2.8", "cve": "CVE-2007-6421"},
+    "OpenSSH": {"max_version": "7.2p2", "cve": "CVE-2016-10012"},
+    "vsFTPd": {"version": "2.3.4", "cve": "CVE-2011-2523"}
+}
+
+# Service signature patterns (regex -> friendly name).
+SERVICE_SIGNATURES = {
+    r"apache(?:/|\s)(\d+(\.\d+)*)": "Apache",
+    r"nginx(?:/|\s)?(\d+(\.\d+)*)?": "nginx",
+    r"microsoft-iis(?:/|\s)?(\d+(\.\d+)*)?": "Microsoft-IIS",
+    r"iis/(\d+(\.\d+)*)": "Microsoft-IIS",
+    r"openssh[_-]?([\d\.p]+)": "OpenSSH",
+    r"vsftpd(?:\s|/)?(\d+(\.\d+)*)": "vsFTPd",
+    r"mysql(?:\s|/)?([\d\.]+)": "MySQL",
+    r"mariadb(?:\s|/)?([\d\.]+)": "MariaDB",
+    r"windows.*microsoft": "Wi*
